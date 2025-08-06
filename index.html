@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動式去顫電擊片放置指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Medical Neutrals -->
+    <!-- Application Structure Plan: A thematic, single-scroll SPA designed for layered learning. It starts with the most common question ("Does reversal matter?"), moves to an interactive comparison of AL vs. AP placements, then presents practical guidelines tailored to different rescuer levels, addresses special cases (CIEDs), and ends with key takeaways. This user-centric flow prioritizes practical application over the report's linear structure, allowing users to quickly access information relevant to their expertise. -->
+    <!-- Visualization & Content Choices: Key comparisons (AL vs. AP) are handled by interactive tabs updating text content below HTML/CSS diagrams, making complex information digestible. A Chart.js bar chart visualizes clinical evidence (e.g., AF cardioversion success) to provide a quantitative anchor. Guidelines are organized into interactive tabs by rescuer type for quick, role-specific instructions. CIED placement is shown with a clear HTML/CSS diagram emphasizing safety zones. All choices avoid SVG/Mermaid, using web-native technologies for a responsive and accessible experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .tab-active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #6b7280;
+        }
+        .content-active {
+            display: block;
+        }
+        .content-inactive {
+            display: none;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .torso {
+            position: relative;
+            width: 150px;
+            height: 200px;
+            background-color: #f3f4f6;
+            border: 2px solid #d1d5db;
+            border-radius: 60px 60px 10px 10px;
+            margin: 0 auto;
+        }
+        .torso::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            border-left: 2px solid #d1d5db;
+            border-right: 2px solid #d1d5db;
+            border-bottom: 2px solid #d1d5db;
+            border-radius: 0 0 15px 15px;
+        }
+        .pad {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            background-color: rgba(59, 130, 246, 0.7);
+            border: 2px solid #1d4ed8;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .al-pad-1 { top: 20px; left: 20px; }
+        .al-pad-2 { top: 90px; right: 10px; transform: rotate(15deg); }
+        .ap-pad-1 { top: 60px; left: 50%; transform: translateX(-50%); }
+        .ap-pad-2 {
+            background-color: rgba(107, 114, 128, 0.7);
+            border: 2px solid #4b5563;
+        }
+        .cied-device {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 30px;
+            height: 25px;
+            background-color: #facc15;
+            border: 2px solid #ca8a04;
+            border-radius: 4px;
+            z-index: 10;
+        }
+        .cied-pad-correct { top: 20px; right: 30px; }
+        .cied-pad-incorrect { top: 22px; left: 22px; z-index: 5; background-color: rgba(239, 68, 68, 0.7); border-color: #b91c1c;}
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <main class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600 mb-2">互動式去顫電擊片放置指南</h1>
+            <p class="text-lg text-gray-600">從生物物理學到臨床實證的權威解析</p>
+        </header>
+
+        <section id="intro" class="mb-12 p-6 bg-white rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">核心問題：電擊片貼反了，有關係嗎？</h2>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                <p class="font-bold text-lg text-blue-800">結論先行：對於現代雙相波去顫器，無關緊要。</p>
+                <p class="text-gray-700 mt-2">在分秒必爭的急救現場，最關鍵的是「快速貼上並電擊」，而非追求完美位置。現代AED的設計已將此因素納入考量，其雙向電流的特性和非極化的電擊片設計，使得初始極性（哪片貼胸骨、哪片貼心尖）不再影響去顫成功率。您的首要任務是減少猶豫，立即行動。</p>
+            </div>
+        </section>
+
+        <section id="comparison" class="mb-12">
+            <h2 class="text-2xl font-bold text-center mb-8">標準放置法互動比較：前側位 (AL) vs. 前後位 (AP)</h2>
+            <div class="text-center mb-6">
+                <p class="text-gray-600 max-w-3xl mx-auto">兩種標準放置法都有其科學依據，旨在將心臟有效地置於電流路徑中。此處提供一個互動工具，讓您深入了解它們的原理、證據和臨床考量。點擊下方按鈕，探索不同面向的比較。</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col">
+                    <h3 class="text-xl font-bold text-center mb-4">前側位 (Anterolateral, AL)</h3>
+                    <div class="torso">
+                        <div class="pad al-pad-1">胸骨</div>
+                        <div class="pad al-pad-2">心尖</div>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-2">一片置於病患<strong class="text-gray-700">右鎖骨下方</strong>，另一片置於<strong class="text-gray-700">左側腋中線</strong>。此為簡化視圖。</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col">
+                    <h3 class="text-xl font-bold text-center mb-4">前後位 (Anteroposterior, AP)</h3>
+                    <div class="torso">
+                        <div class="pad ap-pad-1">前</div>
+                        <p class="text-center text-sm font-bold mt-2 text-gray-600">背部放置另一片（未顯示）</p>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-2">一片置於左胸前，另一片置於左後背肩胛骨下。</p>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
+                <div class="border-b border-gray-200 mb-4">
+                    <nav class="flex space-x-4" id="comparison-tabs">
+                        <button data-target="bio" class="comparison-tab tab-active py-2 px-4 border-b-2">生物物理學</button>
+                        <button data-target="evidence" class="comparison-tab tab-inactive py-2 px-4 border-b-2">臨床證據</button>
+                        <button data-target="proscons" class="comparison-tab tab-inactive py-2 px-4 border-b-2">實務優缺點</button>
+                    </nav>
+                </div>
+                <div id="comparison-content">
+                    <div id="bio-content" class="comparison-content content-active">
+                        <h4 class="font-bold text-lg mb-2">電流向量原理</h4>
+                        <p class="text-gray-700">兩種貼法的目標都是建立一個能涵蓋最大量左心室心肌的電流向量。AL位置建立一個從右前上到左後下的斜向向量；AP位置則建立一個從前到後的向量，如同三明治般將心臟夾在中間。兩者理論上都能有效傳遞電流，但關鍵在於電流密度在心肌中的分佈是否均勻。</p>
+                    </div>
+                    <div id="evidence-content" class="comparison-content content-inactive">
+                        <h4 class="font-bold text-lg mb-2">臨床研究發現</h4>
+                        <p class="text-gray-700 mb-4">針對心室顫動(VF)的去顫，目前沒有高品質證據顯示AL或AP何者絕對優越，研究結果互有矛盾。但在頑固性VF的處置中，從AL轉換至AP（向量改變）已被證實為有效的救援策略。然而，在擇期性的「心房顫動」電復律中，大型試驗顯示AL位置的成功率顯著高於AP位置。</p>
+                        <div class="chart-container">
+                            <canvas id="afCardioversionChart"></canvas>
+                        </div>
+                         <p class="text-center text-sm text-gray-500 mt-2">資料來源：基於 EPIC 試驗的分析數據 (Circulation, 2010)。</p>
+                    </div>
+                    <div id="proscons-content" class="comparison-content content-inactive">
+                        <h4 class="font-bold text-lg mb-2">臨床實務考量</h4>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-green-600">AL 優點</h5>
+                                <ul class="list-disc list-inside text-gray-700">
+                                    <li>操作最快速，無需移動病患</li>
+                                    <li>易於在CPR過程中放置</li>
+                                    <li>多數指南的預設標準位置</li>
+                                </ul>
+                                <h5 class="font-semibold text-red-600 mt-4">AL 缺點</h5>
+                                <ul class="list-disc list-inside text-gray-700">
+                                    <li>在乳房巨大女性身上需注意放置於乳房組織下方</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-green-600">AP 優點</h5>
+                                <ul class="list-disc list-inside text-gray-700">
+                                    <li>能有效避開植入式心臟裝置 (CIEDs)</li>
+                                    <li>在肥胖或乳房巨大者身上可能接觸更好</li>
+                                    <li>理論上經胸阻抗可能稍低</li>
+                                </ul>
+                                <h5 class="font-semibold text-red-600 mt-4">AP 缺點</h5>
+                                <ul class="list-disc list-inside text-gray-700">
+                                    <li>需稍微移動病患或伸手至背後，可能微增CPR中斷時間</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="guidelines" class="mb-12">
+            <h2 class="text-2xl font-bold text-center mb-8">國際復甦指南：分層臨床實踐建議</h2>
+            <div class="text-center mb-6">
+                <p class="text-gray-600 max-w-3xl mx-auto">國際復甦指南，包括美國心臟協會 (AHA)、歐洲復甦委員會 (ERC) 及國際復甦聯合委員會 (ILCOR)，其建議均以循證醫學為基礎，強調早期高品質CPR與去顫。本節將指南中關於電擊片放置的建議，依據施救者的專業等級進行分層闡述，並提供原始文獻連結以供查證。</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <div class="border-b border-gray-200 mb-4">
+                    <nav class="flex flex-wrap -mb-px" id="guideline-tabs">
+                        <button data-target="lay" class="guideline-tab tab-active text-sm md:text-base py-3 px-4 border-b-2">非專業施救者</button>
+                        <button data-target="emt" class="guideline-tab tab-inactive text-sm md:text-base py-3 px-4 border-b-2">院前專業人員</button>
+                        <button data-target="clinical" class="guideline-tab tab-inactive text-sm md:text-base py-3 px-4 border-b-2">院內臨床人員</button>
+                    </nav>
+                </div>
+                <div id="guideline-content">
+                    <div id="lay-content" class="guideline-content content-active p-4">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4">指導原則：為非專業施救者設計的簡化流程</h3>
+                        <ul class="space-y-6">
+                            <li>
+                                <p class="font-semibold text-gray-700">遵循自動化外部去顫器 (AED) 的指導：</p>
+                                <p class="text-gray-600 mt-1">施救者應嚴格遵循AED提供的語音及視覺提示進行電擊片放置與操作。此為最大程度簡化流程、降低錯誤率的關鍵步驟。</p>
+                                <a href="https://www.ahajournals.org/doi/full/10.1161/CIR.0000000000000918" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: AHA Guidelines 2020, Part 3)</a>
+                            </li>
+                            <li>
+                                <p class="font-semibold text-gray-700">優先考量放置速度，而非絕對精確度：</p>
+                                <p class="text-gray-600 mt-1">指南的共識是，快速貼上電擊片並盡早去顫，其重要性遠高於追求解剖學上的完美位置。因猶豫而導致的延遲，對病患的危害更大。</p>
+                                <a href="https://costr.ilcor.org/document/adult-basic-life-support" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: ILCOR CoSTR 2023, BLS)</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div id="emt-content" class="guideline-content content-inactive p-4">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4">指導原則：院前專業人員的效率與進階策略</h3>
+                        <ul class="space-y-6">
+                            <li>
+                                <p class="font-semibold text-gray-700">前側位 (AL) 作為標準預設位置：</p>
+                                <p class="text-gray-600 mt-1">為優化放置速度並最小化胸部按壓中斷時間，指南建議專業施救者將AL位置作為標準操作程序。前後位 (AP) 則為可接受的替代方案。</p>
+                                <a href="https://www.cprguidelines.eu/" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: ERC Guidelines 2021)</a>
+                            </li>
+                            <li>
+                                <p class="font-semibold text-gray-700">頑固性心室顫動 (Refractory VF) 的向量改變策略：</p>
+                                <p class="text-gray-600 mt-1">若初始數次標準電擊無效，指南建議考慮改變電流向量，例如將電擊片從AL位置更換為AP位置。此策略已被臨床試驗證實為有效的救援選項。</p>
+                                <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2207304" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: DOSE-VF Trial, NEJM 2022)</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div id="clinical-content" class="guideline-content content-inactive p-4">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4">指導原則：院內臨床團隊的策略性決策</h3>
+                         <ul class="space-y-6">
+                            <li>
+                                <p class="font-semibold text-gray-700">基於病患狀況靈活選擇電擊向量：</p>
+                                <p class="text-gray-600 mt-1">在受監控的院內環境，臨床團隊可根據病患的體型、是否存在植入式裝置等因素，策略性地選擇AL或AP作為初始電擊位置，以期達到最佳的電流傳遞效果。</p>
+                                <a href="https://www.ahajournals.org/doi/full/10.1161/CIR.0000000000000918" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: AHA Guidelines 2020, Part 3)</a>
+                            </li>
+                            <li>
+                                <p class="font-semibold text-gray-700">植入式裝置 (CIED) 病患的強制性復甦後處置：</p>
+                                <p class="text-gray-600 mt-1">任何植有CIED的病患，在接受體外去顫後，無論成功與否，都必須安排裝置功能檢測 (interrogation)，以評估並校正任何潛在的電擊所致功能異常。</p>
+                                <a href="https://www.ahajournals.org/doi/10.1161/CIR.0b013e3181f0806a" target="_blank" class="text-sm text-blue-600 hover:underline">(來源: AHA Scientific Statement on CIEDs)</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cied" class="mb-12">
+            <h2 class="text-2xl font-bold text-center mb-8">特殊情況：植有心臟節律器/ICD的病患</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                 <div class="text-center mb-6">
+                    <p class="text-gray-600 max-w-3xl mx-auto">當病患體內有心臟植入式電子裝置（CIEDs）時，電擊片放置需要特別注意，以避免電流分流導致去顫失敗，或損壞昂貴的裝置。但請記住，CIED的存在絕不是延遲救命電擊的理由。</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="font-bold text-lg mb-3">放置核心原則</h3>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg mb-4">
+                            <p class="font-bold text-red-800">絕對不要將電擊片直接貼在裝置上方！</p>
+                        </div>
+                        <p class="text-gray-700 mb-2">施救者應快速目視或觸診，找到皮下的硬塊（通常在鎖骨下方）。</p>
+                        <p class="text-gray-700">將電擊片貼在距離裝置邊緣<strong class="text-blue-600">至少8公分</strong>的位置。在緊急情況下，<strong class="text-blue-600">至少保持2.5公分（約一英吋）</strong>的距離，並盡快電擊。</p>
+                        <p class="text-gray-700 mt-2">若裝置在左胸，採用<strong class="font-semibold">前後位 (AP)</strong> 通常是最佳選擇。</p>
+                    </div>
+                    <div class="flex justify-center items-center">
+                        <div class="torso">
+                            <div class="cied-device"></div>
+                            <div class="pad cied-pad-incorrect">錯</div>
+                            <div class="pad cied-pad-correct">對</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="text-center pt-8 border-t border-gray-200">
+            <p class="text-gray-600">本應用程式內容基於權威醫學期刊及復甦指南，旨在提供教育與參考。</p>
+            <p class="text-sm text-gray-500 mt-1">它不能取代專業醫療訓練或臨床判斷。在緊急情況下，請優先撥打緊急救護電話並遵循調度員指示。</p>
+        </footer>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function setupTabs(tabContainerId, contentContainerId, tabClass, contentClass) {
+                const tabContainer = document.getElementById(tabContainerId);
+                const contentContainer = document.getElementById(contentContainerId);
+                if (!tabContainer || !contentContainer) return;
+
+                const tabs = tabContainer.querySelectorAll('.' + tabClass);
+                const contents = contentContainer.querySelectorAll('.' + contentClass);
+
+                tabContainer.addEventListener('click', function(e) {
+                    const targetButton = e.target.closest('.' + tabClass);
+                    if (!targetButton) return;
+
+                    const targetId = targetButton.dataset.target;
+
+                    tabs.forEach(tab => {
+                        if (tab === targetButton) {
+                            tab.classList.remove('tab-inactive');
+                            tab.classList.add('tab-active');
+                        } else {
+                            tab.classList.remove('tab-active');
+                            tab.classList.add('tab-inactive');
+                        }
+                    });
+
+                    contents.forEach(content => {
+                        if (content.id === `${targetId}-content`) {
+                            content.classList.remove('content-inactive');
+                            content.classList.add('content-active');
+                        } else {
+                            content.classList.remove('content-active');
+                            content.classList.add('content-inactive');
+                        }
+                    });
+                });
+            }
+
+            setupTabs('comparison-tabs', 'comparison-content', 'comparison-tab', 'comparison-content');
+            setupTabs('guideline-tabs', 'guideline-content', 'guideline-tab', 'guideline-content');
+
+            const afCtx = document.getElementById('afCardioversionChart');
+            if (afCtx) {
+                new Chart(afCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['前側位 (AL)', '前後位 (AP)'],
+                        datasets: [{
+                            label: '首次電擊成功率 (%)',
+                            data: [54, 33],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.6)',
+                                'rgba(107, 114, 128, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(107, 114, 128, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                title: {
+                                    display: true,
+                                    text: '成功率 (%)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: '心房顫動電復律成功率比較 (擇期)',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
